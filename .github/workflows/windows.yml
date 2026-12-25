@@ -15,9 +15,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Tests, auch mit der echten Systemplatte
+        run: |
+          $env:SPEICHERLUPE_PROBE = "$env:RUNNER_TEMP\probe.txt"
+          dotnet test tests/Speicherlupe.Core.Tests -c Release
+          $code = $LASTEXITCODE
+          if (Test-Path $env:SPEICHERLUPE_PROBE) { Get-Content $env:SPEICHERLUPE_PROBE }
+          exit $code
+
   build:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     defaults:
       run:
         shell: pwsh
@@ -32,14 +51,6 @@ jobs:
           $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
           if ($env:GITHUB_REF -like 'refs/tags/v*' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Tag und Version $version passen nicht zusammen." }
           Add-Content $env:GITHUB_ENV "VERSION=$version"
-
-      - name: Tests, auch mit der echten Systemplatte
-        run: |
-          $env:SPEICHERLUPE_PROBE = "$env:RUNNER_TEMP\probe.txt"
-          dotnet test tests/Speicherlupe.Core.Tests -c Release
-          $code = $LASTEXITCODE
-          if (Test-Path $env:SPEICHERLUPE_PROBE) { Get-Content $env:SPEICHERLUPE_PROBE }
-          exit $code
 
       - name: App bauen
         run: dotnet publish src/Speicherlupe.App -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -p:DebugType=none -o release/app
@@ -65,7 +76,12 @@ jobs:
           $silent = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS'
           $exe = "$env:LOCALAPPDATA\Programs\Speicherlupe\Speicherlupe.exe"
           $log = "$env:LOCALAPPDATA\Speicherlupe\fehler.log"
-          Start-Process $setup -ArgumentList $silent -Wait
+          # „-Wait“ würde auch auf die App warten, die der Installer startet.
+          function Install($arguments) {
+            $run = Start-Process $setup -ArgumentList $arguments -PassThru
+            if (-not $run.WaitForExit(180000)) { throw 'Der Installer wird nicht fertig.' }
+          }
+          Install $silent
           if (-not (Test-Path $exe)) { throw 'Nicht installiert.' }
           $app = Start-Process $exe -ArgumentList '--analysiere', 'C:\' -PassThru
           Start-Sleep 45
@@ -74,7 +90,7 @@ jobs:
           "Arbeitsspeicher nach der Analyse: {0:N0} MB" -f ((Get-Process -Id $app.Id).WorkingSet64 / 1MB)
 
           # So spielt die App ein Update ein: Installer starten, während sie noch läuft.
-          Start-Process $setup -ArgumentList ($silent + '/NEUSTART=1') -Wait
+          Install ($silent + '/NEUSTART=1')
           Start-Sleep 5
           $again = Get-Process Speicherlupe -ErrorAction SilentlyContinue
           if (-not $again) { throw 'Nach dem Update startet die App nicht wieder.' }
@@ -100,7 +116,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [tests, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
