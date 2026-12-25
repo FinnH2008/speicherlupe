@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Speicherlupe.Core/Speicherlupe.Core.csproj" />
+  <Project Path="src/Speicherlupe.App/Speicherlupe.App.csproj" />
+  <Project Path="tests/Speicherlupe.Core.Tests/Speicherlupe.Core.Tests.csproj" />
+</Solution>

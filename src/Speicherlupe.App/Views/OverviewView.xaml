@@ -1,0 +1,77 @@
+<UserControl x:Class="Speicherlupe.App.Views.OverviewView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="clr-namespace:Speicherlupe.App" xmlns:views="clr-namespace:Speicherlupe.App.Views">
+  <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="48,40,48,40" MaxWidth="980" HorizontalAlignment="Stretch">
+      <TextBlock x:Name="Headline" Style="{StaticResource H1}" />
+      <TextBlock x:Name="Answer" Style="{StaticResource Body}" FontSize="16" LineHeight="25" Margin="0,10,0,24" MaxWidth="760" HorizontalAlignment="Left" />
+      <app:SegmentBar x:Name="Bar" />
+      <DockPanel Margin="0,8,0,0">
+        <TextBlock x:Name="FreeText" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+        <TextBlock x:Name="UsedText" Style="{StaticResource Small}" />
+      </DockPanel>
+
+      <Border x:Name="SavingsBox" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" Padding="22,18" Margin="0,26,0,0">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="OnCleanup" VerticalAlignment="Center" Margin="24,0,0,0">Platz schaffen</Button>
+          <StackPanel Orientation="Horizontal">
+            <StackPanel Margin="0,0,44,0">
+              <TextBlock x:Name="SafeSize" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" />
+              <TextBlock Style="{StaticResource Small}" Text="kannst du unbedenklich löschen" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock x:Name="CheckSize" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" />
+              <TextBlock Style="{StaticResource Small}" Text="lohnen einen prüfenden Blick" Margin="0,2,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <TextBlock x:Name="ListTitle" Style="{StaticResource H2}" Margin="0,34,0,8" />
+      <ItemsControl x:Name="Groups" Focusable="False" Margin="-12,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <StackPanel>
+              <ToggleButton Style="{StaticResource Row}" IsChecked="{Binding IsOpen}" AutomationProperties.Name="{Binding Spoken}">
+                <DockPanel>
+                  <Rectangle DockPanel.Dock="Left" Width="12" Height="12" RadiusX="3" RadiusY="3" Fill="{Binding Fill}" Margin="0,0,14,0" />
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Icon}" FontSize="12" Text="{Binding Arrow}" Margin="16,0,0,0" />
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Small}" Text="{Binding Share}" Width="54" TextAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding Size}" Width="90" />
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Small}" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" Margin="0,2,16,0" />
+                  </StackPanel>
+                </DockPanel>
+              </ToggleButton>
+              <StackPanel Margin="38,4,12,14">
+                <StackPanel.Style>
+                  <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                  </Style>
+                </StackPanel.Style>
+                <TextBlock Style="{StaticResource Body}" Text="{Binding Explanation}" MaxWidth="700" HorizontalAlignment="Left" Margin="0,0,0,8" />
+                <ItemsControl ItemsSource="{Binding Items}" Focusable="False" Margin="-12,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Style="{StaticResource Row}" Padding="12,7" Click="OnItem" ToolTip="{Binding Path}" AutomationProperties.Name="{Binding Spoken}">
+                        <Grid>
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="200" /><ColumnDefinition Width="84" /></Grid.ColumnDefinitions>
+                          <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                          <app:ShareBar Grid.Column="1" Height="6" Share="{Binding Share}" Fill="{Binding Fill}" Track="{DynamicResource Track}" />
+                          <TextBlock Grid.Column="2" Style="{StaticResource Number}" FontWeight="Normal" Text="{Binding Size}" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Style="{StaticResource Small}" Text="{Binding Rest}" Margin="0,4,0,0" />
+                <Button Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="OnAdmin" Visibility="{Binding AdminButton}">Als Administrator neu untersuchen</Button>
+              </StackPanel>
+              <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="12,0" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,39 @@
+<Window x:Class="Speicherlupe.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="clr-namespace:Speicherlupe.App" xmlns:views="clr-namespace:Speicherlupe.App.Views"
+        Title="Speicherlupe" Width="1200" Height="820" MinWidth="900" MinHeight="600" WindowStartupLocation="CenterScreen"
+        Icon="Assets/app.ico" Background="{DynamicResource Paper}" FontFamily="Segoe UI Variable Text, Segoe UI" Language="de-DE" UseLayoutRounding="True">
+  <Grid x:Name="Surface" Background="{DynamicResource Paper}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="236" /><ColumnDefinition /></Grid.ColumnDefinitions>
+    <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,18,14,14">
+        <Button x:Name="DriveButton" DockPanel.Dock="Top" Style="{StaticResource Row}" Click="OnDrives" Margin="0,0,0,18">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Icon}" FontSize="12" Text="&#xE70D;" />
+            <StackPanel>
+              <TextBlock x:Name="DriveName" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="DriveFree" Style="{StaticResource Small}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+        </Button>
+        <StackPanel DockPanel.Dock="Bottom">
+          <Button x:Name="UpdateButton" Style="{StaticResource Quiet}" Click="OnUpdate" Margin="0,0,0,10" Visibility="Collapsed" />
+          <RadioButton x:Name="NavSettings" Style="{StaticResource Nav}" Tag="&#xE713;" Content="Einstellungen" GroupName="Nav" Checked="OnNav" />
+        </StackPanel>
+        <StackPanel x:Name="NavList">
+          <RadioButton x:Name="NavOverview" Style="{StaticResource Nav}" Tag="&#xE9D9;" Content="Warum voll?" GroupName="Nav" Checked="OnNav" />
+          <RadioButton x:Name="NavCleanup" Style="{StaticResource Nav}" Tag="&#xEA99;" Content="Platz schaffen" GroupName="Nav" Checked="OnNav" />
+          <RadioButton x:Name="NavFolders" Style="{StaticResource Nav}" Tag="&#xE8B7;" Content="Alle Ordner" GroupName="Nav" Checked="OnNav" />
+          <RadioButton x:Name="NavFiles" Style="{StaticResource Nav}" Tag="&#xE8A5;" Content="Größte Dateien" GroupName="Nav" Checked="OnNav" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <ContentControl x:Name="Page" Grid.Column="1" Focusable="False" />
+    <Grid x:Name="BusyLayer" Grid.ColumnSpan="2" Background="#99000000" Visibility="Collapsed">
+      <Border Background="{DynamicResource Raised}" CornerRadius="10" Padding="28,22" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Width="300">
+          <TextBlock x:Name="BusyText" Style="{StaticResource Body}" Margin="0,0,0,14" AutomationProperties.LiveSetting="Polite" />
+          <ProgressBar IsIndeterminate="True" Height="4" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
