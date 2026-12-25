@@ -63,20 +63,6 @@ jobs:
           if ($app.ExitCode -ne 0) { throw "Die App endete mit $($app.ExitCode)." }
           if ((Get-ChildItem bilder/*.png).Count -ne 18) { throw 'Es fehlen Bilder.' }
 
-      - name: Bilder ins Protokoll
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          $jpeg = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
-          $quality = New-Object Drawing.Imaging.EncoderParameters 1
-          $quality.Param[0] = New-Object Drawing.Imaging.EncoderParameter ([Drawing.Imaging.Encoder]::Quality), 82L
-          foreach ($file in Get-ChildItem bilder/*.png) {
-            $image = [Drawing.Image]::FromFile($file.FullName)
-            $small = New-Object Drawing.Bitmap $image, ([int]($image.Width / 1.2)), ([int]($image.Height / 1.2))
-            $memory = New-Object IO.MemoryStream
-            $small.Save($memory, $jpeg, $quality)
-            "BILD $($file.BaseName) $([Convert]::ToBase64String($memory.ToArray()))"
-          }
-
       - name: Installer bauen
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"

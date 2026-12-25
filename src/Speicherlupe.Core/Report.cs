@@ -255,6 +255,9 @@ public static class Analyzer
     public static Explanation Explain(DirNode node)
     {
         if (node.Rule is { } own) return new(own.Title, own.What, own.Consequence, own.Safety, own);
+        if (node.Parent is null)
+            return new(node.Name.TrimEnd('\\'), "Hier siehst du alles, was untersucht wurde, das Größte zuerst.",
+                "Wähle links einen Eintrag. Dann steht hier, was es ist und ob es weg kann. Ein Doppelklick öffnet den Ordner.", Safety.Check, null);
         if (node.NearestRule is { Category: null } personal)
             return new(node.Name, (personal.Id == "users" ? "" : $"Liegt in „{personal.Title}“. ") + Mostly(node),
                 personal.Id == "users" ? Unknown : personal.Consequence, Safety.Check, null);
@@ -269,8 +272,7 @@ public static class Analyzer
                     : $"Liegt in „{above.Title}“. {above.What}",
                 above.Consequence, above.Safety, above);
         }
-        return new(node.Name, node.Parent is null ? "Der Ordner, den du ausgewählt hast." : "Ein eigener Ordner. " + Mostly(node),
-            Unknown, Safety.Check, null);
+        return new(node.Name, "Ein eigener Ordner. " + Mostly(node), Unknown, Safety.Check, null);
     }
 
     private const string Unknown = "Die Speicherlupe kennt diesen Ordner nicht. Schau hinein, bevor du etwas löschst.";

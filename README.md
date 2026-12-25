@@ -4,6 +4,8 @@
 
 Festplatte voll, aber wovon? Die Speicherlupe untersucht ein Laufwerk und erklärt in klaren Worten, was den Platz belegt und was davon weg kann. Eine native App für Windows 10 und 11 (64 Bit).
 
+![Die Übersicht mit erfundenen Beispieldaten](docs/uebersicht.jpg)
+
 ## Was sie kann
 
 - **Warum voll?** Eine Antwort in zwei Sätzen, dann alle Gruppen mit ihren größten Posten beim Namen.

@@ -29,6 +29,7 @@ public partial class DetailPanel : UserControl
             ? $"{FileKinds.Label(file.Kind)}, {age}" + (file.Length > file.Size * 11 / 10 ? $". Eigentlich {Texts.Size(file.Length)} groß, aber komprimiert oder nur zum Teil hier." : "")
             : folder!.Problem == ScanProblem.Denied ? "Ohne Administratorrechte nicht lesbar" : $"{Texts.Count(folder.FileCount, "Datei", "Dateien")}, {age}";
         Mark.Safety = about.Safety;
+        Mark.Visibility = file is null && folder!.Parent is null ? Visibility.Collapsed : Visibility.Visible;
         What.Text = about.What;
         Consequence.Text = about.Consequence;
         Place.Text = _target.Path;
