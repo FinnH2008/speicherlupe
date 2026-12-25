@@ -32,4 +32,6 @@ dotnet run --project src/Speicherlupe.App -- --demo
 
 `--demo` zeigt eine erfundene Festplatte. Was die App über Ordner weiß, steht in `src/Speicherlupe.Core/Rules.cs`.
 
-Ein Tag wie `v1.0.0` baut den Installer und veröffentlicht ihn als Release. Die Nummer muss zur Version in `Directory.Build.props` passen.
+Vor jedem Release löscht eine Klickprobe (`tests/Klickprobe`) mit der fertigen App echte Dateien auf einem Wegwerf-Laufwerk.
+
+Neue Version herausgeben: Nummer in `Directory.Build.props` und `CHANGELOG.md` anpassen, dann auf GitHub ein Release mit dem passenden Tag anlegen, zum Beispiel `v1.0.0`. Der Installer wird gebaut, geprüft und angehängt. Danach holen sich installierte Apps die neue Version selbst.
