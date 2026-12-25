@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.0.1
+
+- Die Analyse bleibt nicht mehr hängen: Antwortet ein Ordner 30 Sekunden lang nicht, wird er übersprungen und gekennzeichnet.
+- Dateien von Windows-Sandbox und Containern werden nicht mehr einzeln geöffnet.
+- „Abbrechen“ wirkt sofort.
+- Beim Untersuchen siehst du, wie lange es schon läuft, wie viele Ordner noch offen sind und worauf die App gerade wartet.
+
 ## 1.0.0
 
 - Laufwerk oder Ordner auswählen und sofort sehen, was den Platz belegt: Windows, Spiele, Programme, Cache, Medien und mehr, jeweils mit den größten Posten beim Namen.

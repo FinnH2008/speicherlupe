@@ -49,18 +49,20 @@ public sealed class ManagedDirectoryReader : IDirectoryReader
 public sealed unsafe class WindowsDirectoryReader : IDirectoryReader
 {
     private const uint ListDirectory = 0x0001, Synchronize = 0x00100000, ShareAll = 7, OpenExisting = 3;
-    private const uint BackupSemantics = 0x02000000;
+    private const uint BackupSemantics = 0x02000000, OpenReparsePoint = 0x00200000;
     private const int FileIdBothDirectoryInfo = 10, FileIdBothDirectoryRestartInfo = 11;
     private const int ErrorFileNotFound = 2, ErrorAccessDenied = 5, ErrorNoMoreFiles = 18, ErrorNotSupported = 50, ErrorInvalidParameter = 87, ErrorInvalidFunction = 1;
     private const uint AttrDirectory = 0x10, AttrReparse = 0x400, AttrOffline = 0x1000, AttrRecallOnOpen = 0x40000, AttrRecallOnAccess = 0x400000;
-    private const uint TagSymlink = 0xA000000C, TagMountPoint = 0xA0000003;
+    /// <summary>Dieses Bit tragen alle Verweise, die für einen anderen Ort stehen.</summary>
+    private const uint TagStandsForOther = 0x20000000;
     private const int BufferSize = 64 * 1024;
 
     private readonly ManagedDirectoryReader _fallback = new();
 
     public void Read(string path, List<RawEntry> into)
     {
-        using var handle = CreateFileW(Extended(path), ListDirectory | Synchronize, ShareAll, 0, OpenExisting, BackupSemantics, 0);
+        // Den Ordner selbst öffnen, ohne Filter wie die für Container oder Cloud-Dateien zu wecken.
+        using var handle = CreateFileW(Extended(path), ListDirectory | Synchronize, ShareAll, 0, OpenExisting, BackupSemantics | OpenReparsePoint, 0);
         if (handle.IsInvalid) throw Problem(Marshal.GetLastPInvokeError(), path);
 
         var buffer = (byte*)NativeMemory.AlignedAlloc(BufferSize, 16);
@@ -110,11 +112,13 @@ public sealed unsafe class WindowsDirectoryReader : IDirectoryReader
             if (name is not ("." or ".."))
             {
                 var isFolder = (attributes & AttrDirectory) != 0;
-                var isLink = (attributes & AttrReparse) != 0 && (tag is TagSymlink or TagMountPoint);
+                var special = (attributes & AttrReparse) != 0;
+                var isLink = special && (tag & TagStandsForOther) != 0;
                 var cloud = (attributes & (AttrRecallOnAccess | AttrRecallOnOpen | AttrOffline)) != 0;
                 var text = name.ToString();
                 // Von Windows gepackte Systemdateien melden hier 0. Dann einzeln nachfragen.
-                if (!isFolder && !isLink && !cloud && allocated == 0 && length > 4096)
+                // Nicht bei Analysepunkten, etwa in Containern: Ihr Inhalt liegt woanders, und das Öffnen kann hängen.
+                if (!isFolder && !special && !cloud && allocated == 0 && length > 4096)
                     allocated = CompressedSize(Path.Join(folder, text)) ?? length;
                 into.Add(new(text, isFolder, isLink || (isFolder && (attributes & AttrRecallOnOpen) != 0), cloud, length, allocated, Time(modified), id));
             }

@@ -211,6 +211,9 @@ public static class KnowledgeBase
             @"Windows\System32\DriverStore") with { Category = Category.System },
         Describe("installer", "Installationsdatenbank", "Windows braucht diese Dateien, um Programme zu reparieren, zu aktualisieren oder zu entfernen.",
             "Fehlen sie, lassen sich Programme nicht mehr sauber deinstallieren.", @"Windows\Installer", @"ProgramData\Package Cache") with { Category = Category.System },
+        Describe("containers", "Windows-Sandbox und Container", "Grundbausteine, aus denen Windows abgeschottete Umgebungen baut, etwa für Windows-Sandbox oder Docker mit Windows-Containern.",
+            "Nicht von Hand löschen. Brauchst du Windows-Sandbox und Container nicht, schalte sie unter „Windows-Features aktivieren oder deaktivieren“ ab.",
+            @"ProgramData\Microsoft\Windows\Containers") with { Category = Category.System },
         Describe("recovery", "Wiederherstellungsumgebung", "Damit repariert sich Windows, wenn es nicht mehr startet.",
             "Ohne sie fehlt dir im Notfall die Reparatur.", "Recovery", "$WinREAgent", "Boot", "EFI") with { Category = Category.System },
 

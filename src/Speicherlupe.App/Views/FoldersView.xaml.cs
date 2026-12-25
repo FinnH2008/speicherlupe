@@ -84,6 +84,7 @@ public partial class FoldersView : UserControl
     private static string NoteOf(DirNode folder)
     {
         if (folder.Problem == ScanProblem.Denied) return "Nicht lesbar ohne Administratorrechte";
+        if (folder.Problem == ScanProblem.Failed) return "Hat nicht geantwortet und wurde übersprungen";
         return folder.Rule is { } rule && !rule.Title.Equals(folder.Name, StringComparison.OrdinalIgnoreCase) ? rule.Title : "";
     }
 

@@ -49,6 +49,45 @@ public class ScannerTests
         finally { Directory.Delete(root, true); }
     }
 
+    /// <summary>Liest wie gewohnt, bleibt aber bei einem Ordner hängen.</summary>
+    private sealed class Stuck(DemoDisk disk, string at, ManualResetEventSlim release) : IDirectoryReader
+    {
+        public void Read(string path, List<RawEntry> into)
+        {
+            if (path.EndsWith(at, StringComparison.Ordinal)) release.Wait();
+            disk.Read(path, into);
+        }
+    }
+
+    [Fact]
+    public void Ein_haengender_Ordner_haelt_die_Analyse_nicht_auf()
+    {
+        using var release = new ManualResetEventSlim();
+        var disk = new DemoDisk(DateTime.UtcNow).File("klemmt\\a.bin", 5).File("gut\\b.bin", 7);
+        var progress = new ScanProgress();
+        var root = new Scanner(new Stuck(disk, "klemmt", release), TimeSpan.FromMilliseconds(300)).Scan(@"C:\", progress);
+        Assert.Equal(7 << 20, root.Size);
+        Assert.Equal(1, progress.Skipped);
+        Assert.Equal(ScanProblem.Failed, root.Folders.Single(f => f.Name == "klemmt").Problem);
+        // Antwortet der Ordner doch noch, darf er den fertigen Baum nicht mehr ändern.
+        release.Set();
+        Thread.Sleep(100);
+        Assert.Empty(root.Folders.Single(f => f.Name == "klemmt").Files);
+    }
+
+    [Fact]
+    public async Task Abbrechen_wirkt_auch_bei_einem_haengenden_Ordner()
+    {
+        using var release = new ManualResetEventSlim();
+        using var cancel = new CancellationTokenSource();
+        var disk = new DemoDisk(DateTime.UtcNow).File("klemmt\\a.bin", 5);
+        var scan = Task.Run(() => new Scanner(new Stuck(disk, "klemmt", release)).Scan(@"C:\", null, cancel.Token));
+        await Task.Delay(100);
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => scan.WaitAsync(TimeSpan.FromSeconds(5)));
+        release.Set();
+    }
+
     [Fact]
     public void Laesst_sich_abbrechen()
     {

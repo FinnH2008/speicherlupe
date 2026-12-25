@@ -8,20 +8,31 @@ public sealed class ScanProgress
     public long Files => Interlocked.Read(ref FilesRaw);
     public long Bytes => Interlocked.Read(ref BytesRaw);
     public string Current { get; internal set; } = "";
+    internal int OpenRaw;
+    /// <summary>Bekannte Ordner, die noch gelesen werden müssen.</summary>
+    public int OpenFolders => Volatile.Read(ref OpenRaw);
+    /// <summary>Ordner, auf den die Platte gerade auffällig lange warten lässt.</summary>
+    public string? WaitingFor { get; internal set; }
+    internal int SkippedRaw;
+    /// <summary>Ordner, die nicht geantwortet haben und übersprungen wurden.</summary>
+    public int Skipped => Volatile.Read(ref SkippedRaw);
 }
 
 /// <summary>Liest einen Ordnerbaum mit mehreren Fäden gleichzeitig ein.</summary>
-public sealed class Scanner(IDirectoryReader? reader = null)
+public sealed class Scanner(IDirectoryReader? reader = null, TimeSpan? patience = null)
 {
     /// <summary>Ab hier merkt sich der Baum jede Datei einzeln.</summary>
     public const long BigFile = 1024 * 1024;
 
+    /// <summary>So lange darf ein Ordner ohne jede neue Datei auf sich warten lassen.</summary>
+    private readonly TimeSpan _patience = patience ?? TimeSpan.FromSeconds(30);
     private readonly IDirectoryReader _reader = reader ?? DirectoryReaders.ForThisSystem();
 
     public DirNode Scan(string path, ScanProgress? progress = null, CancellationToken cancel = default)
     {
-        var root = new DirNode(IsDrivePath(path) ? path : Path.GetFullPath(path), null);
-        var run = new Run(_reader, progress ?? new ScanProgress(), cancel);
+        var full = IsDrivePath(path) ? path : Path.GetFullPath(path);
+        var root = new DirNode(new DirectoryInfo(full) is { Exists: true, LinkTarget: not null } link ? link.ResolveLinkTarget(true)?.FullName ?? full : full, null);
+        var run = new Run(_reader, progress ?? new ScanProgress(), _patience, cancel);
         run.Work([(root, root.Name)]);
         // WinSxS besteht fast nur aus Verweisen auf Dateien, die auch anderswo liegen.
         // Als Letztes gelesen, zählt dort nur, was es wirklich zusätzlich kostet.
@@ -32,60 +43,119 @@ public sealed class Scanner(IDirectoryReader? reader = null)
 
     private static bool IsDrivePath(string path) => path.Length >= 3 && path[1] == ':' && path[2] == '\\' && char.IsAsciiLetter(path[0]);
 
-    private sealed class Run(IDirectoryReader reader, ScanProgress progress, CancellationToken cancel)
+    private sealed class Run(IDirectoryReader reader, ScanProgress progress, TimeSpan patience, CancellationToken cancel)
     {
         private readonly HashSet<long>[] _seen = [.. Enumerable.Range(0, 64).Select(_ => new HashSet<long>())];
         public List<(DirNode, string)> Later { get; } = [];
         private bool _deferring = true;
 
+        /// <summary>Ein Ordner in Arbeit. Entweder der Leser oder der Aufpasser schließt ihn ab, nie beide.</summary>
+        private sealed class Job(DirNode node, string path)
+        {
+            private int _claimed;
+            public readonly DirNode Node = node;
+            public readonly string Path = path;
+            public readonly List<RawEntry> Entries = [];
+            public int SeenCount = -1;
+            public long SeenAt;
+            public bool Claim() => Interlocked.Exchange(ref _claimed, 1) == 0;
+        }
+
         public void Work(IReadOnlyCollection<(DirNode, string)> start)
         {
             if (start.Count == 0) return;
-            using var queue = new BlockingCollection<(DirNode Node, string Path)>(new ConcurrentStack<(DirNode, string)>());
-            var open = start.Count;
-            foreach (var item in start.ToArray()) queue.Add(item, cancel);
             _deferring = start != Later;
+            var queue = new BlockingCollection<(DirNode Node, string Path)>(new ConcurrentStack<(DirNode, string)>());
+            var running = new ConcurrentDictionary<Job, byte>();
+            using var done = new ManualResetEventSlim();
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            var stopped = stop.Token;
+            Exception? failure = null;
+            progress.OpenRaw = start.Count;
+            foreach (var item in start.ToArray()) queue.Add(item);
+
+            void Finish(Job job)
+            {
+                foreach (var child in job.Node.Folders)
+                {
+                    var childPath = Path.Join(job.Path, child.Name);
+                    if (_deferring && child.Name.Equals("WinSxS", StringComparison.OrdinalIgnoreCase))
+                    {
+                        lock (Later) Later.Add((child, childPath));
+                        continue;
+                    }
+                    Interlocked.Increment(ref progress.OpenRaw);
+                    queue.Add((child, childPath));
+                }
+                if (Interlocked.Decrement(ref progress.OpenRaw) == 0) done.Set();
+            }
 
             void Loop()
             {
-                var entries = new List<RawEntry>();
-                foreach (var (node, path) in queue.GetConsumingEnumerable(cancel))
+                try
                 {
-                    ReadOne(node, path, entries);
-                    foreach (var child in node.Folders)
+                    foreach (var (node, path) in queue.GetConsumingEnumerable(stopped))
                     {
-                        var childPath = Path.Join(path, child.Name);
-                        if (_deferring && child.Name.Equals("WinSxS", StringComparison.OrdinalIgnoreCase))
-                        {
-                            lock (Later) Later.Add((child, childPath));
-                            continue;
-                        }
-                        Interlocked.Increment(ref open);
-                        queue.Add((child, childPath), cancel);
+                        var job = new Job(node, path);
+                        running[job] = 0;
+                        var problem = ScanProblem.None;
+                        try { reader.Read(path, job.Entries); }
+                        catch (UnauthorizedAccessException) { problem = ScanProblem.Denied; }
+                        catch (IOException) { problem = ScanProblem.Failed; }
+                        running.TryRemove(job, out _);
+                        // Zu spät: Der Aufpasser hat den Ordner aufgegeben und schon Ersatz geschickt.
+                        if (!job.Claim() || stopped.IsCancellationRequested) return;
+                        node.Problem = problem;
+                        Apply(node, path, job.Entries);
+                        Finish(job);
                     }
-                    if (Interlocked.Decrement(ref open) == 0) queue.CompleteAdding();
+                }
+                catch (OperationCanceledException) { }
+                catch (Exception e)
+                {
+                    Volatile.Write(ref failure, e);
+                    try { done.Set(); } catch (ObjectDisposedException) { }
                 }
             }
 
+            void AddWorker() => new Thread(Loop) { IsBackground = true, Name = "Scanner" }.Start();
+
             // Meist wartet ein Faden auf die Platte, deshalb mehr Fäden als Kerne.
-            var workers = Enumerable.Range(0, Math.Clamp(Environment.ProcessorCount * 2, 8, 32))
-                .Select(_ => Task.Factory.StartNew(Loop, cancel, TaskCreationOptions.LongRunning, TaskScheduler.Default))
-                .ToArray();
-            try { Task.WaitAll(workers); }
-            catch (AggregateException e)
+            for (var i = 0; i < Math.Clamp(Environment.ProcessorCount * 2, 8, 32); i++) AddWorker();
+
+            try
             {
-                cancel.ThrowIfCancellationRequested();
-                throw new IOException("Die Analyse ist fehlgeschlagen.", e.GetBaseException());
+                var step = TimeSpan.FromMilliseconds(Math.Clamp(patience.TotalMilliseconds / 10, 10, 1000));
+                while (!done.Wait(step, cancel))
+                {
+                    string? slow = null;
+                    foreach (var job in running.Keys)
+                    {
+                        var now = Environment.TickCount64;
+                        // Solange neue Einträge dazukommen, ist der Ordner nur groß und nicht kaputt.
+                        if (job.Entries.Count != job.SeenCount) { job.SeenCount = job.Entries.Count; job.SeenAt = now; continue; }
+                        var waited = now - job.SeenAt;
+                        if (waited > patience.TotalMilliseconds / 6) slow = job.Path;
+                        if (waited < patience.TotalMilliseconds || !job.Claim()) continue;
+                        running.TryRemove(job, out _);
+                        job.Node.Problem = ScanProblem.Failed;
+                        Interlocked.Increment(ref progress.SkippedRaw);
+                        AddWorker();
+                        Finish(job);
+                    }
+                    progress.WaitingFor = slow;
+                }
             }
+            finally
+            {
+                progress.WaitingFor = null;
+                stop.Cancel();
+            }
+            if (Volatile.Read(ref failure) is { } broken) throw new IOException("Die Analyse ist fehlgeschlagen.", broken);
         }
 
-        private void ReadOne(DirNode node, string path, List<RawEntry> entries)
+        private void Apply(DirNode node, string path, List<RawEntry> entries)
         {
-            entries.Clear();
-            try { reader.Read(path, entries); }
-            catch (UnauthorizedAccessException) { node.Problem = ScanProblem.Denied; }
-            catch (IOException) { node.Problem = ScanProblem.Failed; }
-
             Span<SmallFiles> small = stackalloc SmallFiles[Enum.GetValues<FileKind>().Length];
             small.Clear();
             long bytes = 0, files = 0;
