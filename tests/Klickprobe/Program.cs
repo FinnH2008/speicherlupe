@@ -142,7 +142,7 @@ try
 }
 catch (Exception e)
 {
-    Console.Error.WriteLine("FEHLER: " + e.Message);
+    Console.Error.WriteLine($"FEHLER ({e.GetType().Name}): {e.Message}");
     foreach (var window in Windows())
         foreach (AutomationElement at in window.FindAll(TreeScope.Subtree, Condition.TrueCondition))
             try { if (at.Current.Name.Length > 0) Console.Error.WriteLine($"  {at.Current.ControlType.ProgrammaticName}: {at.Current.Name}"); }
@@ -169,6 +169,10 @@ int InBin() => Directory.Exists(drive + "$Recycle.Bin")
 IEnumerable<AutomationElement> Windows() =>
     AutomationElement.RootElement.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ProcessIdProperty, process.Id)).Cast<AutomationElement>();
 
+// Während Fenster auf- und zugehen, scheitert das Ablesen manchmal kurz. Dann wird bis zum Zeitlimit neu hingesehen.
+static bool IsPassing(Exception e) => e is ElementNotAvailableException or InvalidOperationException
+    or System.ComponentModel.Win32Exception or System.Runtime.InteropServices.COMException or UnauthorizedAccessException;
+
 // Endet der Name mit einem Komma, reicht der Anfang: dahinter steht die Größe.
 AutomationElement? Find(string name, ControlType type, int seconds = 60)
 {
@@ -181,7 +185,7 @@ AutomationElement? Find(string name, ControlType type, int seconds = 60)
                 foreach (AutomationElement at in window.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, type)))
                     if (name.EndsWith(',') ? at.Current.Name.StartsWith(name, StringComparison.Ordinal) : at.Current.Name == name) return at;
         }
-        catch (ElementNotAvailableException) { }
+        catch (Exception e) when (IsPassing(e)) { }
         if (seconds > 0) Thread.Sleep(250);
     } while (watch.Elapsed.TotalSeconds < seconds);
     return seconds > 1 ? throw new InvalidOperationException($"„{name}“ ({type.ProgrammaticName}) ist nicht da.") : null;
@@ -224,7 +228,7 @@ void WaitText(string part)
                 foreach (AutomationElement at in window.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Text)))
                     if (at.Current.Name.Contains(part, StringComparison.Ordinal)) { Console.WriteLine("  App sagt: " + at.Current.Name); return; }
         }
-        catch (ElementNotAvailableException) { }
+        catch (Exception e) when (IsPassing(e)) { }
         Thread.Sleep(250);
     }
     throw new InvalidOperationException($"Der Text „{part}“ erscheint nicht.");
