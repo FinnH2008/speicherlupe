@@ -63,6 +63,21 @@ jobs:
           if ($app.ExitCode -ne 0) { throw "Die App endete mit $($app.ExitCode)." }
           if ((Get-ChildItem bilder/*.png).Count -ne 18) { throw 'Es fehlen Bilder.' }
 
+      - name: Klickprobe, löscht echte Dateien auf einem Wegwerf-Laufwerk
+        run: |
+          @"
+          create vdisk file="$env:RUNNER_TEMP\probe.vhdx" maximum=1024 type=expandable
+          select vdisk file="$env:RUNNER_TEMP\probe.vhdx"
+          attach vdisk
+          create partition primary
+          format fs=ntfs label=PROBE quick
+          assign letter=V
+          "@ | Set-Content "$env:RUNNER_TEMP\probe.txt" -Encoding ascii
+          diskpart /s "$env:RUNNER_TEMP\probe.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'Kein Probelaufwerk.' }
+          dotnet run --project tests/Klickprobe -c Release -- "$PWD\release\app\Speicherlupe.exe" 'V:\'
+          if ($LASTEXITCODE -ne 0) { throw 'Die Klickprobe ist gescheitert.' }
+
       - name: Installer bauen
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"

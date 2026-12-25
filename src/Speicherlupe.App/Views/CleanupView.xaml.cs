@@ -30,6 +30,18 @@ public sealed class FindingRow : Notifier
         AllTargets = [.. finding.Targets.Select(t => new TargetRow(t, Selectable && finding.Targets.Count > 1))];
         // Mehr als vierzig Zeilen liest niemand. Alles Weitere bleibt über das Häkchen oben wählbar.
         Targets = [.. AllTargets.Take(Shown)];
+        foreach (var target in AllTargets) target.PropertyChanged += (_, _) => Ticked();
+    }
+
+    /// <summary>Ein Häkchen hat sich geändert, egal ob mit Maus, Tastatur oder Bedienhilfe.</summary>
+    public event Action? SelectionChanged;
+    private bool _many;
+
+    private void Ticked()
+    {
+        if (_many) return;
+        Tell(nameof(Checked));
+        SelectionChanged?.Invoke();
     }
 
     public Finding Finding { get; }
@@ -54,10 +66,14 @@ public sealed class FindingRow : Notifier
     public bool? Checked
     {
         get => AllTargets.All(t => t.IsChecked) ? true : AllTargets.Any(t => t.IsChecked) ? null : false;
-        set { foreach (var target in AllTargets) target.IsChecked = value == true; Tell(); }
+        set
+        {
+            _many = true;
+            foreach (var target in AllTargets) target.IsChecked = value == true;
+            _many = false;
+            Ticked();
+        }
     }
-
-    public void Recheck() => Tell(nameof(Checked));
 }
 
 public partial class CleanupView : UserControl
@@ -86,6 +102,7 @@ public partial class CleanupView : UserControl
             row.IsOpen = again && open.Contains(row.Rule);
             foreach (var target in row.AllTargets) target.IsChecked = again ? ticked.Contains(target.Path) : row.Rule.Safety == Safety.Safe;
         }
+        foreach (var row in _rows) row.SelectionChanged += Count;
         var safe = _rows.Where(r => r.Rule.Safety == Safety.Safe).ToList();
         var check = _rows.Where(r => r.Rule.Safety == Safety.Check).ToList();
         SafeList.ItemsSource = safe;
@@ -120,12 +137,6 @@ public partial class CleanupView : UserControl
         var selection = Selection();
         Sum.Text = selection.Count == 0 ? "Noch nichts ausgewählt" : $"Ausgewählt: {Texts.Size(selection.Sum(s => s.Target.Size))}";
         DeleteButton.IsEnabled = selection.Count > 0;
-    }
-
-    private void OnCheck(object sender, RoutedEventArgs e)
-    {
-        foreach (var row in _rows) row.Recheck();
-        Count();
     }
 
     private void OnShow(object sender, RoutedEventArgs e) => Shell.Show(((TargetRow)((FrameworkElement)sender).DataContext).Path);

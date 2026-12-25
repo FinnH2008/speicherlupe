@@ -3,7 +3,7 @@
     <DataTemplate x:Key="FindingTemplate">
       <StackPanel>
         <DockPanel Margin="0,2">
-          <CheckBox DockPanel.Dock="Left" IsThreeState="False" IsChecked="{Binding Checked}" Visibility="{Binding CanSelect}" MinWidth="0" Width="32" VerticalAlignment="Center" AutomationProperties.Name="{Binding CheckLabel}" Click="OnCheck" />
+          <CheckBox DockPanel.Dock="Left" IsThreeState="False" IsChecked="{Binding Checked}" Visibility="{Binding CanSelect}" MinWidth="0" Width="32" VerticalAlignment="Center" AutomationProperties.Name="{Binding CheckLabel}" />
           <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE946;" Width="32" Visibility="{Binding CannotSelect}" />
           <ToggleButton Style="{StaticResource Row}" IsChecked="{Binding IsOpen}" AutomationProperties.Name="{Binding Spoken}">
             <DockPanel>
@@ -32,7 +32,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <DockPanel Margin="0,1">
-                  <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" Visibility="{Binding CanSelect}" MinWidth="0" Width="30" AutomationProperties.Name="{Binding Path}" Click="OnCheck" />
+                  <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" Visibility="{Binding CanSelect}" MinWidth="0" Width="30" AutomationProperties.Name="{Binding Path}" />
                   <Button DockPanel.Dock="Right" Style="{StaticResource Row}" Padding="8,6" Click="OnShow" ToolTip="Im Explorer zeigen" AutomationProperties.Name="{Binding ShowLabel}">
                     <TextBlock Style="{StaticResource Icon}" FontSize="14" Text="&#xE838;" />
                   </Button>

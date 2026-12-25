@@ -3,12 +3,12 @@
     <TextBlock Style="{StaticResource H1}" Text="Einstellungen" />
     <TextBlock Style="{StaticResource H2}" Text="Aussehen" Margin="0,28,0,10" />
     <StackPanel Orientation="Horizontal">
-      <RadioButton x:Name="ThemeSystem" GroupName="Theme" Content="Wie Windows" Margin="0,0,24,0" Click="OnTheme" />
-      <RadioButton x:Name="ThemeLight" GroupName="Theme" Content="Hell" Margin="0,0,24,0" Click="OnTheme" />
-      <RadioButton x:Name="ThemeDark" GroupName="Theme" Content="Dunkel" Click="OnTheme" />
+      <RadioButton x:Name="ThemeSystem" GroupName="Theme" Content="Wie Windows" Margin="0,0,24,0" />
+      <RadioButton x:Name="ThemeLight" GroupName="Theme" Content="Hell" Margin="0,0,24,0" />
+      <RadioButton x:Name="ThemeDark" GroupName="Theme" Content="Dunkel" />
     </StackPanel>
     <TextBlock Style="{StaticResource H2}" Text="Updates" Margin="0,32,0,10" />
-    <CheckBox x:Name="Automatic" Content="Updates automatisch laden und beim Beenden einspielen" Click="OnAutomatic" />
+    <CheckBox x:Name="Automatic" Content="Updates automatisch laden und beim Beenden einspielen" />
     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
       <Button Style="{StaticResource Quiet}" Click="OnLook">Jetzt nach Updates suchen</Button>
       <TextBlock x:Name="Status" Style="{StaticResource Soft}" VerticalAlignment="Center" Margin="16,0,0,0" Text="{Binding Status}" AutomationProperties.LiveSetting="Polite" />

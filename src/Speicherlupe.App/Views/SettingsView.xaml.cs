@@ -16,6 +16,11 @@ public partial class SettingsView : UserControl
         ThemeLight.IsChecked = Settings.Current.Theme == ThemeChoice.Light;
         ThemeDark.IsChecked = Settings.Current.Theme == ThemeChoice.Dark;
         Automatic.IsChecked = Settings.Current.AutomaticUpdates;
+        ThemeSystem.Checked += OnTheme;
+        ThemeLight.Checked += OnTheme;
+        ThemeDark.Checked += OnTheme;
+        Automatic.Checked += OnAutomatic;
+        Automatic.Unchecked += OnAutomatic;
         About.Text = $"Speicherlupe {Session.Version.ToString(3)}";
     }
 
