@@ -9,6 +9,7 @@ public sealed record ItemRow(string Name, string Size, double Share, Brush Fill,
 {
     public string Path => Item.Path;
     public string Spoken => $"{Name}, {Size}";
+    public override string ToString() => Spoken;
 }
 
 public sealed class GroupRow : Notifier
@@ -27,6 +28,7 @@ public sealed class GroupRow : Notifier
     public bool IsOpen { get => _isOpen; set { if (Set(ref _isOpen, value)) Tell(nameof(Arrow)); } }
     public string Arrow => IsOpen ? "\uE70E" : "\uE70D";
     public string Spoken => $"{Title}, {Size}, {Share}";
+    public override string ToString() => Spoken;
 }
 
 public partial class OverviewView : UserControl

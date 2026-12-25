@@ -25,7 +25,10 @@ public sealed record EntryRow(string Name, string Note, string Glyph, long Bytes
     };
 }
 
-public sealed record Crumb(string Name, DirNode Folder, string Arrow);
+public sealed record Crumb(string Name, DirNode Folder, string Arrow)
+{
+    public override string ToString() => Name;
+}
 
 public partial class FoldersView : UserControl
 {

@@ -12,6 +12,7 @@ public sealed class TargetRow(Target target, bool canSelect) : Notifier
     public string Path { get; } = target.Path;
     public string Size { get; } = Texts.Size(target.Size);
     public string Age { get; } = Texts.Age(target.Modified, DateTime.UtcNow);
+    public override string ToString() => Path;
     public string ShowLabel => "Im Explorer zeigen: " + Path;
     public Visibility CanSelect { get; } = canSelect ? Visibility.Visible : Visibility.Collapsed;
     public bool IsChecked { get => _isChecked; set => Set(ref _isChecked, value); }
@@ -55,6 +56,7 @@ public sealed class FindingRow : Notifier
     public string Size => Texts.Size(Finding.Size);
     public string Rest => AllTargets.Count > Shown ? $"und {Texts.Count(AllTargets.Count - Shown, "weiterer Ort", "weitere Orte")}. Das Häkchen ganz oben wählt sie mit aus." : "";
     public string Spoken => $"{Title}, {Size}";
+    public override string ToString() => Spoken;
     public string CheckLabel => Title + " auswählen";
     public Visibility CanSelect => Selectable ? Visibility.Visible : Visibility.Collapsed;
     public Visibility CannotSelect => Selectable ? Visibility.Collapsed : Visibility.Visible;

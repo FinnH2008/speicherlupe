@@ -4,13 +4,13 @@
   <Border Background="{DynamicResource Paper}" Padding="28,24"><StackPanel>
     <TextBlock x:Name="Question" Style="{StaticResource H2}" />
     <TextBlock x:Name="List" Style="{StaticResource Soft}" Margin="0,10,0,18" />
-    <RadioButton x:Name="ToBin" IsChecked="True" GroupName="How">
+    <RadioButton x:Name="ToBin" AutomationProperties.Name="In den Papierkorb" AutomationProperties.HelpText="Du kannst alles zurückholen." IsChecked="True" GroupName="How">
       <StackPanel Margin="4,0,0,0">
         <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="In den Papierkorb" />
         <TextBlock Style="{StaticResource Soft}" FontSize="13" LineHeight="18" Text="Du kannst alles zurückholen. Platz wird erst frei, wenn du den Papierkorb leerst." />
       </StackPanel>
     </RadioButton>
-    <RadioButton x:Name="ForGood" GroupName="How" Margin="0,12,0,0">
+    <RadioButton x:Name="ForGood" AutomationProperties.Name="Endgültig löschen" AutomationProperties.HelpText="Zurückholen geht nicht mehr." GroupName="How" Margin="0,12,0,0">
       <StackPanel Margin="4,0,0,0">
         <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="Endgültig löschen" />
         <TextBlock Style="{StaticResource Soft}" FontSize="13" LineHeight="18" Text="Der Platz ist sofort frei. Zurückholen geht nicht mehr." />

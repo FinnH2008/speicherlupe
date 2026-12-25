@@ -9,6 +9,7 @@ namespace Speicherlupe.App.Views;
 public sealed record DriveRow(string Path, string Name, string Free, double Share, Brush Fill)
 {
     public string Spoken => $"{Name}, {Free}";
+    public override string ToString() => Spoken;
 }
 
 public partial class StartView : UserControl
