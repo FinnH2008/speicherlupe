@@ -279,7 +279,7 @@ public static class Analyzer
     {
         if (file.Rule is { } own) return new(own.Title, own.What, own.Consequence, own.Safety, own);
         if (file.Folder.NearestRule is { Category: not null } above)
-            return new(file.Name, $"Gehört zu „{above.Title}“. {above.What}", above.Consequence, above.Safety, above);
+            return new(file.Name, above.EachChild && file.Folder.Rule is null ? Explain(file.Folder).What.Replace($"Gehört zu „{above.Title}“. {above.What}", $"Gehört zu „{Pretty(file.Folder)}“ in „{above.Title}“.") : $"Gehört zu „{above.Title}“. {above.What}", above.Consequence, above.Safety, above);
         return new(file.Name, FileKinds.Explain(file.Kind), "Das ist eine eigene Datei. Nur du weißt, ob du sie noch brauchst.", Safety.Check, null);
     }
 

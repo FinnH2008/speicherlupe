@@ -120,6 +120,7 @@ public class AnalyzerTests
         var root = DemoDisk.Create(Now).Report().Root;
         Assert.Equal(Safety.Keep, Analyzer.Explain(Find(root, @"Windows\WinSxS")).Safety);
         Assert.Contains("Baldurs Gate 3", Analyzer.Explain(Find(root, @"Program Files (x86)\Steam\steamapps\common\Baldurs Gate 3\Data")).What);
+        Assert.Equal("Gehört zu „Baldurs Gate 3“ in „Steam-Spiele“.", Analyzer.Explain(Find(root, @"Program Files (x86)\Steam\steamapps\common\Baldurs Gate 3\Data").Files[0]).What);
         Assert.Contains("Videos", Analyzer.Explain(Find(root, @"Users\Alex\Videos\Urlaub Norwegen")).What);
         Assert.Contains("kennt diesen Ordner nicht", Analyzer.Explain(Find(root, @"Users\Alex\Projekte")).Consequence);
     }

@@ -7,6 +7,7 @@ namespace Speicherlupe.App.Views;
 
 public sealed record EntryRow(string Name, string Note, string Glyph, long Bytes, double Share, DirNode? Folder, FileEntry? File)
 {
+    public string Tip => File?.Path ?? Name;
     public string Size => Texts.Size(Bytes);
     public string Enter => Folder is { } folder && (folder.Folders.Count > 0 || folder.Files.Count > 0) ? "\uE76C" : "";
     public Visibility HasNote => Note.Length > 0 ? Visibility.Visible : Visibility.Collapsed;

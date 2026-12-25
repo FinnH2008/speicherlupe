@@ -2,7 +2,7 @@
         Title="Speicherlupe" Width="1200" Height="820" MinWidth="900" MinHeight="600" WindowStartupLocation="CenterScreen"
         Icon="Assets/app.ico" Background="{DynamicResource Paper}" FontFamily="Segoe UI Variable Text, Segoe UI" Language="de-DE" UseLayoutRounding="True">
   <Grid x:Name="Surface" Background="{DynamicResource Paper}">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="236" /><ColumnDefinition /></Grid.ColumnDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="216" /><ColumnDefinition /></Grid.ColumnDefinitions>
     <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="14,18,14,14">
         <Button x:Name="DriveButton" DockPanel.Dock="Top" Style="{StaticResource Row}" Click="OnDrives" Margin="0,0,0,18">

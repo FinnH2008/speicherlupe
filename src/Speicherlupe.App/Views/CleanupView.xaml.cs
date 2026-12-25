@@ -103,7 +103,14 @@ public partial class CleanupView : UserControl
         foreach (var row in _rows) if (row.Finding == finding) row.IsOpen = true;
     }
 
-    public void OpenForPicture(string id) { foreach (var row in _rows) row.IsOpen = row.Rule.Id == id; }
+    public void OpenForPicture(string id)
+    {
+        foreach (var row in _rows) row.IsOpen = row.Rule.Id == id;
+        UpdateLayout();
+        var at = _rows.FindIndex(r => r.IsOpen);
+        var list = at < SafeList.Items.Count ? SafeList : CheckList;
+        ((FrameworkElement)list.ItemContainerGenerator.ContainerFromIndex(at < SafeList.Items.Count ? at : at - SafeList.Items.Count)).BringIntoView();
+    }
 
     private List<(Target Target, Rule? Rule)> Selection() =>
         [.. _rows.SelectMany(r => r.AllTargets.Where(t => t.IsChecked).Select(t => (t.Target, (Rule?)r.Rule)))];
