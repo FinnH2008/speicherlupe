@@ -31,6 +31,25 @@ public class ScannerTests
     }
 
     [Fact]
+    public void Findet_einen_neu_entstandenen_Papierkorb()
+    {
+        var root = Directory.CreateTempSubdirectory("speicherlupe-").FullName;
+        try
+        {
+            var scanner = new Scanner();
+            var tree = scanner.Scan(root);
+            Tree.RefreshBin(tree, scanner);
+            Assert.Empty(tree.Folders);
+            Directory.CreateDirectory(Path.Combine(root, "$Recycle.Bin"));
+            File.WriteAllBytes(Path.Combine(root, "$Recycle.Bin", "$R1.bin"), RandomNumberGenerator.GetBytes(2 << 20));
+            for (var i = 0; i < 2; i++) Tree.RefreshBin(tree, scanner);
+            Tree.Recount(tree);
+            Assert.Equal(2 << 20, Assert.Single(tree.Folders).Size);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
     public void Laesst_sich_abbrechen()
     {
         using var cancel = new CancellationTokenSource();

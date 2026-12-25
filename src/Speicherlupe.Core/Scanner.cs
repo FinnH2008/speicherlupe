@@ -158,6 +158,19 @@ public static class Tree
         }
     }
 
+    /// <summary>Liest den Papierkorb neu ein. Windows legt ihn erst beim ersten Löschen an.</summary>
+    public static void RefreshBin(DirNode root, Scanner scanner)
+    {
+        const string name = "$Recycle.Bin";
+        var bin = root.Folders.Find(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (bin is null)
+        {
+            if (!Directory.Exists(Path.Join(root.Name, name))) return;
+            root.Folders.Add(bin = new DirNode(name, root));
+        }
+        Refresh(bin, scanner);
+    }
+
     /// <summary>Liest einen Teil des Baums nach dem Löschen neu ein.</summary>
     public static void Refresh(DirNode node, Scanner scanner, CancellationToken cancel = default)
     {

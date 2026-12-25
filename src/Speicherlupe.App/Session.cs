@@ -119,7 +119,7 @@ public sealed class Session(bool isDemo) : Notifier
                 if (target.File is { } file) { if (!File.Exists(file.Path)) file.Folder.Files.Remove(file); }
                 else Tree.Refresh(target.Folder!, _scanner);
             }
-            if (root.Folders.Find(f => f.Name.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase)) is { } bin) Tree.Refresh(bin, _scanner);
+            Tree.RefreshBin(root, _scanner);
             return Analyzer.Analyze(root, VolumeInfo.Of(root.Name), DateTime.UtcNow);
         });
     }
