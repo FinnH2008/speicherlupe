@@ -192,20 +192,31 @@ public sealed class Cleaner(Func<string, string?>? whyNot = null)
         foreach (var part in allowed.Chunk(200))
         {
             var before = part.ToDictionary(p => p, SizeOf);
-            var operation = new ShellOperation
-            {
-                Window = window,
-                Function = 3, // Löschen
-                From = string.Join('\0', part) + "\0\0",
-                // Papierkorb, ohne Rückfrage, aber mit Warnung vor endgültigem Löschen.
-                Flags = 0x0040 | 0x0010 | 0x4000 | 0x0400,
-            };
-            var code = SHFileOperationW(ref operation);
+            var code = Recycle(part, window);
+            // Eine benutzte Datei hält sonst alles auf, was nach ihr kommt.
+            if (code != 0 && !WasCancelled(code) && part.Length > 1)
+                foreach (var path in part.Where(Path.Exists))
+                    if (WasCancelled(code = Recycle([path], window))) break;
             foreach (var (path, size) in before)
                 result += Path.Exists(path) ? new CleanResult(0, 0, 1, null) : new CleanResult(1, size, 0, null);
-            if (operation.Aborted || code == 1223) return result with { Cancelled = true };
+            if (WasCancelled(code)) return result with { Cancelled = true };
         }
         return result;
+    }
+
+    private static bool WasCancelled(int code) => code is 1223 or 0x75;
+
+    private static int Recycle(IReadOnlyCollection<string> paths, nint window)
+    {
+        var operation = new ShellOperation
+        {
+            Window = window,
+            Function = 3, // Löschen
+            From = string.Join('\0', paths) + "\0\0",
+            // Papierkorb, ohne Rückfrage, aber mit Warnung vor endgültigem Löschen.
+            Flags = 0x0040 | 0x0010 | 0x4000 | 0x0400,
+        };
+        return SHFileOperationW(ref operation);
     }
 
     private static long SizeOf(string path)

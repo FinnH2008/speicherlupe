@@ -49,7 +49,11 @@ public class ScannerTests
         var root = new Scanner().Scan(@"C:\", progress);
         var scanned = watch.Elapsed;
         var report = Analyzer.Analyze(root, volume, DateTime.UtcNow);
-        var text = $"{progress.Files:N0} Dateien in {scanned.TotalSeconds:0.0} s, Auswertung {(watch.Elapsed - scanned).TotalSeconds:0.0} s, " +
+        var analyzed = watch.Elapsed - scanned;
+        watch.Restart();
+        new Scanner().Scan(@"C:\");
+        var again = watch.Elapsed;
+        var text = $"{progress.Files:N0} Dateien in {scanned.TotalSeconds:0.0} s, beim zweiten Mal {again.TotalSeconds:0.0} s, Auswertung {analyzed.TotalSeconds:0.0} s, " +
             $"belegt {Texts.Size(volume.Used)}, gefunden {Texts.Size(root.Size)}, gesperrt {report.DeniedFolders}\n{report.Headline}. {report.Answer}\n" +
             string.Join("\n", report.Categories.Select(c => $"  {c.Title}: {Texts.Size(c.Size)} – {string.Join(", ", c.Items.Take(4).Select(i => $"{i.Name} {Texts.Size(i.Size)}"))}")) + "\n" +
             string.Join("\n", report.Findings.Select(f => $"  [{f.Rule.Safety}] {f.Rule.Title}: {Texts.Size(f.Size)}"));

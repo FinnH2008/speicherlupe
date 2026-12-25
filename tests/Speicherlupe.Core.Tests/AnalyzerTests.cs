@@ -70,6 +70,7 @@ public class AnalyzerTests
         var report = Of(d => d
             .File(@"Users\A\Projekt\node_modules\a.js", 50).File(@"Users\A\Projekt\package.json", 0.001)
             .File(@"Users\A\Ohne\node_modules\a.js", 50)
+            .File(@"werkzeuge\node_modules\npm\node_modules\a.js", 50).File(@"werkzeuge\node_modules\npm\package.json", 0.001)
             .File(@"Users\A\AppData\Local\Programs\App\node_modules\a.js", 50).File(@"Users\A\AppData\Local\Programs\App\package.json", 0.001));
         var finding = Assert.Single(report.Findings);
         Assert.Contains("Projekt", Assert.Single(finding.Targets).Path);

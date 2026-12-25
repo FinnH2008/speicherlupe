@@ -99,7 +99,7 @@ public static class Analyzer
         public Category? Category;
         public Rule? Rule;
         public DirNode Item;
-        public bool Suggested, AppData, Users;
+        public bool Suggested, AppData, Users, Installed;
         public int Depth;
     }
 
@@ -130,7 +130,13 @@ public static class Analyzer
             here.States = states;
             here.Depth = parent.Depth + 1;
             if (here.Depth == 1) here.Users = name.Equals("Users", StringComparison.OrdinalIgnoreCase);
-            if (hit?.NeedsSibling is { } sibling && (node.Parent is null || !exists(Path.Combine(node.Parent.Path, sibling)))) hit = null;
+            if (hit?.NeedsSibling is { } sibling && (node.Parent is null || !exists(Path.Combine(node.Parent.Path, sibling))))
+            {
+                hit = null;
+                // Ohne Projekt daneben gehört der Ordner zu einem installierten Werkzeug, samt allem darin.
+                here.Installed = true;
+            }
+            if (parent.Installed && hit?.NeedsSibling is not null) hit = null;
             if (hit?.Id == "appdata") here.AppData = true;
             if (hit is null && parent.AppData && KnowledgeBase.CacheNames.Contains(name)) hit = KnowledgeBase.ProbablyCache;
             if (parent.Suggested) hit = null;

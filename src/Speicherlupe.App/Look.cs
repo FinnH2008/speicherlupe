@@ -26,7 +26,7 @@ public static class Look
         Set("Side", "#f1efe9", "#121212");
         Set("Raised", "#ffffff", "#232322");
         Set("Ink", "#1d2430", "#efeee9");
-        Set("Soft", "#5d6068", "#a5a49e");
+        Set("InkSoft", "#5d6068", "#a5a49e");
         Set("Line", "#dfdcd3", "#383734");
         Set("Track", "#e6e3da", "#33322f");
         Set("Hover", "#0f1d2430", "#12ffffff");

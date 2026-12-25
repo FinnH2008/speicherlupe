@@ -67,7 +67,8 @@ public sealed class Scanner(IDirectoryReader? reader = null)
                 }
             }
 
-            var workers = Enumerable.Range(0, Math.Clamp(Environment.ProcessorCount, 2, 16))
+            // Meist wartet ein Faden auf die Platte, deshalb mehr Fäden als Kerne.
+            var workers = Enumerable.Range(0, Math.Clamp(Environment.ProcessorCount * 2, 8, 32))
                 .Select(_ => Task.Factory.StartNew(Loop, cancel, TaskCreationOptions.LongRunning, TaskScheduler.Default))
                 .ToArray();
             try { Task.WaitAll(workers); }

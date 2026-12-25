@@ -120,12 +120,28 @@ public sealed class CleanerTests : IDisposable
         if (!OperatingSystem.IsWindows()) return;
         var file = Put("a.txt", 100);
         Put("ordner/b.txt", 50);
+        Assert.Equal(new CleanResult(2, 150, 0, null), ToBin(file, Path.Combine(_root, "ordner")));
+        Assert.False(File.Exists(file));
+    }
+
+    [Fact]
+    public void Eine_benutzte_Datei_haelt_den_Rest_nicht_auf()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        string[] files = [Put("1"), Put("2"), Put("3")];
+        using (new FileStream(files[0], FileMode.Open, FileAccess.Read, FileShare.None))
+            Assert.Equal(new CleanResult(2, 20, 1, null), ToBin(files));
+        Assert.True(File.Exists(files[0]));
+    }
+
+    private CleanResult? ToBin(params string[] paths)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
         CleanResult? result = null;
-        var thread = new Thread(() => { if (OperatingSystem.IsWindows()) result = _free.MoveToBin([file, Path.Combine(_root, "ordner")], 0); });
-        if (OperatingSystem.IsWindows()) thread.SetApartmentState(ApartmentState.STA);
+        var thread = new Thread(() => { if (OperatingSystem.IsWindows()) result = _free.MoveToBin(paths, 0); });
+        thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         thread.Join();
-        Assert.Equal(new CleanResult(2, 150, 0, null), result);
-        Assert.False(File.Exists(file));
+        return result;
     }
 }

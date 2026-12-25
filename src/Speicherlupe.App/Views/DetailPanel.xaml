@@ -16,7 +16,7 @@
         <TextBlock x:Name="Locked" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
         <TextBlock x:Name="Result" Style="{StaticResource Body}" Margin="0,14,0,0" AutomationProperties.LiveSetting="Polite" />
         <TextBlock Style="{StaticResource Small}" FontWeight="SemiBold" Text="Ort" Margin="0,18,0,2" />
-        <TextBox x:Name="Place" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Soft}" AutomationProperties.Name="Ort" />
+        <TextBox x:Name="Place" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource InkSoft}" AutomationProperties.Name="Ort" />
       </StackPanel>
     </ScrollViewer>
   </Border>
