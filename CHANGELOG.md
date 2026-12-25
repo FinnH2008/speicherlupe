@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.0
+
+- Neuigkeiten direkt in der App: Nach einem Update siehst du beim Öffnen einmal, was sich geändert hat. In den Einstellungen kannst du es jederzeit nachlesen.
+
 ## 1.0.1
 
 - Die Analyse bleibt nicht mehr hängen: Antwortet ein Ordner 30 Sekunden lang nicht, wird er übersprungen und gekennzeichnet.

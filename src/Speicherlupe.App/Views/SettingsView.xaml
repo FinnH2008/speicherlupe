@@ -15,6 +15,7 @@
     </StackPanel>
     <TextBlock Style="{StaticResource H2}" Text="Über" Margin="0,32,0,10" />
     <TextBlock x:Name="About" Style="{StaticResource Body}" />
+    <Button Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="0,10,0,4" Click="OnNews">Was ist neu?</Button>
     <TextBlock Style="{StaticResource Soft}" Margin="0,8,0,0" Text="Deine Dateien werden nur auf diesem PC gelesen. Ins Internet geht die App allein, um auf GitHub nach Updates zu sehen." />
   </StackPanel>
 </UserControl>

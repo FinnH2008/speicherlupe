@@ -35,6 +35,9 @@ var other = Put(user + @"Videos\Andere\film.mp4", 10, 5);
 var windows = Put(drive + @"Windows\System32\wichtig.dll", 100);
 var program = Put(drive + @"Program Files\Programm\programm.dll", 100);
 
+var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Speicherlupe");
+var settings = Path.Combine(data, "einstellungen.json");
+var ownSettings = File.Exists(settings) ? File.ReadAllText(settings) : null;
 var process = Process.Start(new ProcessStartInfo(exe) { ArgumentList = { "--analysiere", drive } })!;
 try
 {
@@ -112,6 +115,28 @@ try
     Check(!process.HasExited, "Die App läuft noch");
     var log = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Speicherlupe\fehler.log");
     Check(!File.Exists(log), "Die App hat keinen Fehler gemeldet");
+
+    Step("Neuigkeiten nach einem Update, und nur einmal");
+    void Restart(string? seen)
+    {
+        if (!process.HasExited) process.Kill();
+        process.WaitForExit();
+        Directory.CreateDirectory(data);
+        if (seen is not null) File.WriteAllText(settings, $"{{\"LastSeenVersion\":\"{seen}\"}}");
+        process = Process.Start(new ProcessStartInfo(exe))!;
+        Find("Einstellungen", ControlType.RadioButton);
+    }
+    Restart("1.0.0");
+    WaitText("Neu in Version ");
+    Click("Alles klar");
+    Restart(null);
+    Thread.Sleep(3000);
+    Check(Find("Alles klar", ControlType.Button, 1) is null, "Beim nächsten Start erscheint nichts mehr");
+    Go("Einstellungen");
+    Click("Was ist neu?");
+    WaitText("Neu in Version ");
+    Click("Alles klar");
+    Check(!process.HasExited && !File.Exists(log), "Die App läuft ohne Fehler weiter");
     Console.WriteLine("Die Klickprobe ist bestanden.");
     return 0;
 }
@@ -124,7 +149,12 @@ catch (Exception e)
             catch (ElementNotAvailableException) { }
     return 1;
 }
-finally { if (!process.HasExited) process.Kill(); }
+finally
+{
+    if (!process.HasExited) process.Kill();
+    process.WaitForExit();
+    if (ownSettings is not null) File.WriteAllText(settings, ownSettings); else if (File.Exists(settings)) File.Delete(settings);
+}
 
 static void Step(string text) => Console.WriteLine("\n" + text);
 static void Check(bool good, string text)

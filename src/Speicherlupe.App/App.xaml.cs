@@ -30,6 +30,7 @@ public partial class App : Application
         if (pictures is not null) _ = Pictures.TakeAsync(window, session, pictures);
         else if (session.IsDemo) session.UseDemo();
         else if (After("--analysiere") is { } path && Directory.Exists(path)) _ = session.ScanAsync(path);
+        else _ = Dispatcher.BeginInvoke(() => Views.NewsDialog.ShowAfterUpdate(window), DispatcherPriority.ApplicationIdle);
     }
 
     private void OnProblem(object sender, DispatcherUnhandledExceptionEventArgs e)

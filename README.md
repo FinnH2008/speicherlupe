@@ -34,4 +34,4 @@ dotnet run --project src/Speicherlupe.App -- --demo
 
 Vor jedem Release löscht eine Klickprobe (`tests/Klickprobe`) mit der fertigen App echte Dateien auf einem Wegwerf-Laufwerk.
 
-Neue Version herausgeben: Nummer in `Directory.Build.props` und `CHANGELOG.md` anpassen, dann auf GitHub ein Release mit dem passenden Tag anlegen, zum Beispiel `v1.0.0`. Der Installer wird gebaut, geprüft und angehängt. Danach holen sich installierte Apps die neue Version selbst.
+Neue Version herausgeben: Nummer in `Directory.Build.props`, `CHANGELOG.md` und die Neuigkeiten in `src/Speicherlupe.Core/News.cs` anpassen (ein Test prüft das), dann auf GitHub ein Release mit dem passenden Tag anlegen, zum Beispiel `v1.0.0`. Der Installer wird gebaut, geprüft und angehängt. Danach holen sich installierte Apps die neue Version selbst.

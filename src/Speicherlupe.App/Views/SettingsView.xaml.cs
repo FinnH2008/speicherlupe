@@ -37,5 +37,8 @@ public partial class SettingsView : UserControl
         Settings.Current.Save();
     }
 
+    private void OnNews(object sender, RoutedEventArgs e) =>
+        new NewsDialog(Core.News.All) { Owner = Window.GetWindow(this) }.ShowDialog();
+
     private void OnLook(object sender, RoutedEventArgs e) => _ = _updates.LookAsync();
 }

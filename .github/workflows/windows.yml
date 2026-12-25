@@ -61,7 +61,10 @@ jobs:
           if (-not $app.WaitForExit(120000)) { $app.Kill(); throw 'Die App wird mit den Bildern nicht fertig.' }
           Get-Content "$env:LOCALAPPDATA\Speicherlupe\fehler.log" -ErrorAction SilentlyContinue
           if ($app.ExitCode -ne 0) { throw "Die App endete mit $($app.ExitCode)." }
-          if ((Get-ChildItem bilder/*.png).Count -ne 18) { throw 'Es fehlen Bilder.' }
+          if ((Get-ChildItem bilder/*.png).Count -ne 20) { throw 'Es fehlen Bilder.' }
+
+      - name: Bilder ins Protokoll
+        run: Get-ChildItem bilder/10-neu-*.png, bilder/8-*-hell.png | ForEach-Object { "BILD $($_.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)))" }
 
       - name: Klickprobe, löscht echte Dateien auf einem Wegwerf-Laufwerk
         run: |

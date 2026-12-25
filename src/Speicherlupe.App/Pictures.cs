@@ -54,6 +54,10 @@ internal static class Pictures
             dialog.Show();
             await Take("9-frage-" + suffix, (FrameworkElement)dialog.Content);
             dialog.Close();
+            var news = new NewsDialog(News.All) { Owner = window };
+            news.Show();
+            await Take("10-neu-" + suffix, (FrameworkElement)news.Content);
+            news.Close();
         }
         Environment.Exit(0);
     }
